@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es-PR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dímelo · Boricua Callejero Translator</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f6ee;color:#162e48;font:16px/1.5 "DM Sans",system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:32px 5vw}
+header,footer,.bar,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:20px;border-bottom:1px solid #bec6c8}
+strong{font-size:19px;letter-spacing:-.6px}
+.star{display:inline-block;background:#174abc;color:white;padding:2px 10px;border-radius:8px;margin-right:10px}
+h1{font:normal clamp(42px,6vw,75px)/1.1 Georgia,serif;letter-spacing:-.05em;margin:42px 0 28px}
+em{color:#174abc}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button,select,input{border:1px solid #bdc6cf;background:white;border-radius:10px;padding:10px 14px}
+button:hover{background:#ecf2ff}
+button:disabled{opacity:.55;cursor:default}
+.tools{justify-content:flex-start;margin-bottom:18px}
+label{font-weight:600;font-size:14px}
+select{margin-left:6px;font-weight:500}
+input[type=checkbox]{accent-color:#174abc;vertical-align:middle;width:17px;height:17px}
+section{display:grid;grid-template-columns:1fr 1fr;border:1px solid #cbd2da;border-radius:18px;overflow:hidden;background:white}
+article{padding:22px;min-width:0}
+article+article{background:#e9effa}
+textarea{margin-top:16px;resize:vertical;border:0;background:transparent;width:100%;height:210px;font-size:19px;line-height:1.6}
+.bar{min-height:38px;font-weight:650}
+.link{border:0;background:transparent;padding:6px;color:#174abc;font-size:14px;font-weight:600}
+small,#status{font-size:14px;color:#495e74}
+footer{margin-top:18px}
+#run{background:#174abc;color:white;padding:14px 26px;font-weight:650}
+#run:hover{background:#0b3497}
+summary{cursor:pointer;font-weight:600}
+details{margin-top:24px}
+#pref{display:block;width:100%;margin:12px 0}
+#status{max-width:700px}
+@media(max-width:740px){section{grid-template-columns:1fr}textarea{height:145px}article{padding:16px}h1{margin:26px 0}select{max-width:100%}#run{width:100%}main{padding:18px 4vw}}
+</style>
+<main>
+<header><strong><span class="star">★</span>Boricua Callejero Translator</strong><small id="mode"></small></header>
+<h1>Dímelo <em>en boricua.</em></h1>
+<div class="tools">
+<label>Quiero <select id="task"><option value="translate">Traducir</option><option value="explain">Entender qué significa</option></select></label>
+<label>Estilo <select id="style"><option value="everyday">Cotidiano</option><option value="calle">Callejero</option><option value="reflection">Meditaciones</option></select></label>
+<label><input id="spoken" type="checkbox"> Números en palabras</label>
+</div>
+<section>
+<article>
+<div class="bar"><label for="source">Texto original</label><button class="link" id="sample">Probar ejemplo</button></div>
+<textarea maxlength="12000" id="source" placeholder="Pega tu texto en cualquier idioma…"></textarea>
+<div class="bar"><small id="count">0 / 12,000</small><button class="link" id="clear">Borrar</button></div>
+</article>
+<article>
+<div class="bar"><label for="output">Español de Puerto Rico</label><button class="link" id="copy" disabled>Copiar</button></div>
+<textarea readonly id="output" placeholder="Aquí verás tu versión."></textarea>
+<small id="origin"></small>
+</article>
+</section>
+<footer><span id="status" role="status"></span><button id="run">Traducir →</button></footer>
+<details><summary>Mi manera de hablar</summary>
+<label for="pref">Palabras o giros que prefiero</label>
+<input id="pref" maxlength="400" placeholder="Ej. Usa «presentao» para alguien que se entromete.">
+<small>Se guarda en este navegador y se envía con tu texto al usar la API. Borra el campo para eliminar la preferencia.</small>
+</details>
+</main>
+<script type="module">
+const get = id => document.getElementById(id);
+const source = get('source'), output = get('output'), status = get('status');
+const task = get('task'), style = get('style'), pref = get('pref'), run = get('run');
+const example = 'You have 2 choices. You can answer in anger, or pause and think about what you want to achieve.';
+const samples = {
+  everyday: ['Tienes 2 opciones. Puedes contestar con coraje o hacer una pausa y pensar qué quieres lograr.',
+    'Aunque estés molesto, tienes 2 opciones. Puedes responder de inmediato con coraje o darte tiempo para pensar qué quieres lograr con tu respuesta.'],
+  calle: ['Tienes 2 opciones. O contestas en caliente o paras un momento y piensas qué quieres lograr.',
+    'Tienes 2 opciones cuando te da coraje. Puedes soltar lo primero que te salga o parar un momento y preguntarte qué quieres conseguir con lo que vas a decir.'],
+  reflection: ['Tienes 2 opciones. Puedes dejar que el coraje hable por ti, o detenerte un momento y pensar qué quieres lograr.',
+    'Cuando te da coraje, todavía puedes escoger entre 2 caminos. Uno es contestar en caliente. El otro es hacer una pausa para que lo que quieres lograr guíe tu respuesta.']
+};
+let ready = false;
+try { pref.value = localStorage.getItem('boricua.preference') || ''; } catch {}
+function reset() {
+  output.value = '';
+  get('origin').textContent = '';
+  get('copy').disabled = true;
+  get('count').textContent = source.value.length + ' / 12,000';
+  run.textContent = task.value === 'translate' ? 'Traducir →' : 'Explicar →';
+  status.textContent = ready ? 'Al continuar, envías el texto y tus preferencias a OpenAI.' : 'Usa «Probar ejemplo» o configura OPENAI_API_KEY en el servidor.';
+}
+function show(text, origin) {
+  output.value = text;
+  get('origin').textContent = origin;
+  get('copy').disabled = false;
+}
+function preview() {
+  const sample = samples[style.value][task.value === 'explain' ? 1 : 0];
+  show(get('spoken').checked ? sample.replace('2', 'dos') : sample, 'Ejemplo preparado · sin API ni preferencias personales');
+}
+for (const control of [source, task, style, get('spoken'), pref]) {
+  control.oninput = () => {
+    reset();
+    if (source.value === example && !ready) preview();
+    if (control === pref) {
+      try {
+        if (pref.value) localStorage.setItem('boricua.preference', pref.value);
+        else localStorage.removeItem('boricua.preference');
+      } catch { status.textContent = 'El navegador bloqueó el guardado local.'; }
+    }
+  };
+}
+get('sample').onclick = () => {
+  if (source.value && source.value !== example && !confirm('¿Reemplazar el texto con el ejemplo?')) return;
+  source.value = example;
+  reset();
+  preview();
+};
+get('clear').onclick = () => { source.value = ''; reset(); source.focus(); };
+get('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(output.value); status.textContent = 'Copiado.'; }
+  catch { output.select(); status.textContent = 'Usa Ctrl+C para copiar.'; }
+};
+run.onclick = async () => {
+  reset();
+  if (!source.value.trim()) { source.focus(); status.textContent = 'Escribe o pega un texto primero.'; return; }
+  if (!ready) { if (source.value === example) preview(); return; }
+  const controls = document.querySelectorAll('button,select,input,#source');
+  controls.forEach(control => control.disabled = true);
+  status.textContent = 'Preparando tu versión…';
+  try {
+    const response = await fetch('/translate', { method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ source:source.value, task:task.value, style:style.value, spoken:get('spoken').checked, preference:pref.value }) });
+    const body = await response.json();
+    if (!response.ok) status.textContent = body.error || 'Revisa tu solicitud.';
+    else { show(body.text, 'Generado con la API'); status.textContent = 'Revisa los detalles con el original.'; }
+  } catch { status.textContent = 'Verifica que el servidor siga activo.'; }
+  finally {
+    controls.forEach(control => control.disabled = false);
+    get('copy').disabled = !output.value;
+  }
+};
+try { ready = (await (await fetch('/status')).json()).ready; } catch {}
+get('mode').textContent = ready ? 'API configurada' : 'Modo de ejemplo';
+reset();
+</script>
+</html>
