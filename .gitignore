@@ -1,0 +1,6 @@
+.env
+.env.*
+node_modules/
+*.log
+*Handoff.md
+MEDITACIONES_CALIBRATION.md
