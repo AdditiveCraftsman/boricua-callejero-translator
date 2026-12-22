@@ -1,5 +1,7 @@
 # Boricua Callejero Translator
 
+**Goal:** take complex content in any language and turn it into plain Boricua that anybody from the street understands on the first read. Heavy slang is optional. Being understood is not.
+
 **Dímelo en boricua** is a local web app for translating or explaining text in Puerto Rican Spanish. Paste a passage in Spanish to restyle it, or try another language. Choose **Cotidiano**, **Callejero**, or **Meditaciones** for a serious conversational reading. Use **Números en palabras** for a script to read aloud.
 
 ## Run locally

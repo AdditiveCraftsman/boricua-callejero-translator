@@ -1,4 +1,4 @@
-> Version: v1, from the Claude project. Not yet used by `server.mjs`, which has its own instructions.
+> Optional full-street style, v1, from the Claude project. This is not the main spec: the project's goal is plain, understandable Boricua (see the main README). Not used by `server.mjs`, which has its own instructions.
 
 # Boricua Callejero Translator — Custom Instructions
 
