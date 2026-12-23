@@ -1,40 +1,42 @@
 # Boricua Translator
 
-**Goal:** take complex content in any language and turn it into plain Boricua that anybody from the street understands on the first read. Heavy slang is optional. Being understood is not.
+A local web app that explains complex text, in any language, in everyday Puerto Rican Spanish. Paste a dense transcript or article and get back something anyone can follow.
 
-**Dímelo en boricua** is a local web app for translating or explaining text in Puerto Rican Spanish. Paste a passage in Spanish to restyle it, or try another language. It explains the text by default; choose **Traducir** for a faithful translation. Pick **Cotidiano** or **Callejero** for the style. Use **Números en palabras** for a script to read aloud.
+## What it does
 
-## Run locally
+- **Entender qué significa** (default): explains the text in plain words, breaking down technical terms and using local analogies.
+- **Traducir**: converts the text into natural Puerto Rican Spanish, keeping its structure and detail.
 
-Install [Node.js](https://nodejs.org/) 22 or newer. Download and extract this repository, open a terminal in its folder and run `node server.mjs`. Open [the app](http://127.0.0.1:3210). No package installation is required.
+Both work in two styles: **Cotidiano** (plain) and **Callejero** (more street). Two extras: **Números en palabras** writes numbers out for reading aloud, and **Preferencias de palabras** lets you list words you prefer.
 
-Select **Probar ejemplo** to compare four prepared versions without an API key. These examples illustrate the controls. They use fixed text and ignore personal preferences.
+## Quick start
 
-## Translate your own text
+You need [Node.js](https://nodejs.org/) 22 or newer. There are no packages to install.
 
-Create a local `.env` file beside server.mjs with the following line, replacing the placeholder with your own [OpenAI API key](https://platform.openai.com/api-keys).
+1. Download this repository and open a terminal in its folder.
+2. Create a file named `.env` with your [OpenAI API key](https://platform.openai.com/api-keys):
 
-```dotenv
-OPENAI_API_KEY=replace_with_your_key
-```
+   ```dotenv
+   OPENAI_API_KEY=replace_with_your_key
+   ```
 
-Stop the server with Ctrl+C and run `node --env-file=.env server.mjs`. Refresh the app. The server uses the OpenAI Responses API with gpt-5.4-mini by default. Set OPENAI_MODEL to override it. API usage can incur charges. Keep the key on the server.
+3. Run `node --env-file=.env server.mjs`
+4. Open <http://127.0.0.1:3210>
 
-The app listens on IPv4 loopback. Live requests send the text, selected options and wording preferences to OpenAI with store set to false. The browser saves only the preference field in local storage. Clear the field to remove it. Each request handles up to 12,000 UTF-16 code units.
+To look around without a key, run `node server.mjs` and select **Probar ejemplo**. It shows fixed sample text.
 
-## Instructions
+Good to know:
 
-The app sends [prompts/boricua-v2.md](prompts/boricua-v2.md) with every request, then adds the selected task, style and number format. Edit that file to change how it writes, and restart the server.
+- Your text, options and word preferences are sent to OpenAI, and API usage can cost money.
+- Each request takes up to 12,000 characters.
+- The default model is `gpt-5.4-mini`. Set `OPENAI_MODEL` to change it.
 
-## Check the result
+## Change how it writes
 
-Run `node --test server.test.mjs` for local checks with a simulated provider. These checks cover the request path and error handling. Live translation quality still needs reader evaluation.
+Edit [prompts/boricua-v2.md](prompts/boricua-v2.md) and restart the server. The app sends that file with every request.
 
-Try these cases with your own key.
+To run the tests: `node --test server.test.mjs`. They use a simulated model, so they don't measure writing quality. For that, see the [test passages](tests/passages/README.md).
 
-- **Deadline.** “Service resumes Friday if payment posts by noon Thursday.” Ask whether a payment sent at eleven and recorded at one qualifies. Preserve the distinction between sending and posting and leave the later restoration date open.
-- **Context.** Compare a reflective passage about breath with a clinical measurement of breathing. Check that natural word choices preserve the technical meaning where it matters.
-- **Register.** Use identical text in both styles. Check whether the reader can explain the same facts, conditions and uncertainties. Record which version helped them answer correctly.
-- **Dictation.** Try “Llego a las 3:30 con 2 cajas.” Verify both values and listen for natural phrasing when reading aloud.
+## Whose voice is it?
 
-This is an initial prototype. It aims for the Spanish ordinary people in Puerto Rico speak, not one person's voice. Personal style work lives in a separate project.
+Nobody's in particular. It aims for the Spanish ordinary people in Puerto Rico speak, not one person's style.
