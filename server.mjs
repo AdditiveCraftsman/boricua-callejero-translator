@@ -6,7 +6,7 @@ const page = readFileSync(new URL('./index.html', import.meta.url));
 const base = readFileSync(new URL('./prompts/boricua-v2.md', import.meta.url), 'utf8').trim();
 const styles = {
   everyday: 'Español cotidiano de Puerto Rico, cercano y claro, sin jerga marcada.',
-  calle: 'Boricua callejero natural. Usa giros locales donde encajen, sin exagerar el acento ni añadir insultos.'
+  calle: 'Boricua callejero natural. Usa giros locales donde encajen, sin exagerar el acento. Las malas palabras van solo donde salgan naturales, nunca de relleno ni contra quien lee.'
 };
 const tasks = {
   translate: 'En esta tarea, traduce o reformula fielmente, con todos los detalles y sin añadir explicaciones, analogías ni comentarios. Esto va por encima del proceso de explicación de arriba.',
