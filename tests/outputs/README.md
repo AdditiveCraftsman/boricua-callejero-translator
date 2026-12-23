@@ -4,7 +4,7 @@ One file per tested passage, using these headings:
 
 ```
 ## PASAJE
-## TRADUCCIÓN CALLEJERA
+## EXPLICACIÓN BORICUA
 ## NOTAS
 ```
 

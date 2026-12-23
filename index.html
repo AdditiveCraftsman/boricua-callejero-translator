@@ -2,7 +2,7 @@
 <html lang="es-PR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dímelo · Boricua Callejero Translator</title>
+<title>Dímelo · Boricua Translator</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f8f6ee;color:#162e48;font:16px/1.5 "DM Sans",system-ui,sans-serif}
@@ -39,11 +39,11 @@ details{margin-top:24px}
 @media(max-width:740px){section{grid-template-columns:1fr}textarea{height:145px}article{padding:16px}h1{margin:26px 0}select{max-width:100%}#run{width:100%}main{padding:18px 4vw}}
 </style>
 <main>
-<header><strong><span class="star">★</span>Boricua Callejero Translator</strong><small id="mode"></small></header>
+<header><strong><span class="star">★</span>Boricua Translator</strong><small id="mode"></small></header>
 <h1>Dímelo <em>en boricua.</em></h1>
 <div class="tools">
-<label>Quiero <select id="task"><option value="translate">Traducir</option><option value="explain">Entender qué significa</option></select></label>
-<label>Estilo <select id="style"><option value="everyday">Cotidiano</option><option value="calle">Callejero</option><option value="reflection">Meditaciones</option></select></label>
+<label>Quiero <select id="task"><option value="explain">Entender qué significa</option><option value="translate">Traducir</option></select></label>
+<label>Estilo <select id="style"><option value="everyday">Cotidiano</option><option value="calle">Callejero</option></select></label>
 <label><input id="spoken" type="checkbox"> Números en palabras</label>
 </div>
 <section>
@@ -58,8 +58,8 @@ details{margin-top:24px}
 <small id="origin"></small>
 </article>
 </section>
-<footer><span id="status" role="status"></span><button id="run">Traducir →</button></footer>
-<details><summary>Mi manera de hablar</summary>
+<footer><span id="status" role="status"></span><button id="run">Explicar →</button></footer>
+<details><summary>Preferencias de palabras</summary>
 <label for="pref">Palabras o giros que prefiero</label>
 <input id="pref" maxlength="400" placeholder="Ej. Usa «presentao» para alguien que se entromete.">
 <small>Se guarda en este navegador y se envía con tu texto al usar la API. Borra el campo para eliminar la preferencia.</small>
@@ -74,9 +74,7 @@ const samples = {
   everyday: ['Tienes 2 opciones. Puedes contestar con coraje o hacer una pausa y pensar qué quieres lograr.',
     'Aunque estés molesto, tienes 2 opciones. Puedes responder de inmediato con coraje o darte tiempo para pensar qué quieres lograr con tu respuesta.'],
   calle: ['Tienes 2 opciones. O contestas en caliente o paras un momento y piensas qué quieres lograr.',
-    'Tienes 2 opciones cuando te da coraje. Puedes soltar lo primero que te salga o parar un momento y preguntarte qué quieres conseguir con lo que vas a decir.'],
-  reflection: ['Tienes 2 opciones. Puedes dejar que el coraje hable por ti, o detenerte un momento y pensar qué quieres lograr.',
-    'Cuando te da coraje, todavía puedes escoger entre 2 caminos. Uno es contestar en caliente. El otro es hacer una pausa para que lo que quieres lograr guíe tu respuesta.']
+    'Tienes 2 opciones cuando te da coraje. Puedes soltar lo primero que te salga o parar un momento y preguntarte qué quieres conseguir con lo que vas a decir.']
 };
 let ready = false;
 try { pref.value = localStorage.getItem('boricua.preference') || ''; } catch {}

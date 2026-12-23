@@ -5,7 +5,7 @@ import { app, render } from './server.mjs';
 const input = { source: 'I have 2 options.', task: 'translate', style: 'everyday', spoken: false };
 test('invalid inputs and missing keys stop before calling the model', async () => {
   assert.equal((await render(input, ''))[0], 503);
-  for (const change of [{ source: ' ' }, { style: 'unknown' }, { preference: 'a'.repeat(401) }]) {
+  for (const change of [{ source: ' ' }, { style: 'unknown' }, { style: 'reflection' }, { preference: 'a'.repeat(401) }]) {
     assert.equal((await render({ ...input, ...change }, 'fake'))[0], 400);
   }
 });
@@ -14,7 +14,8 @@ test('local interface and complete API flow with simulated model', async t => {
     assert.equal(url, 'https://api.openai.com/v1/responses');
     const body = JSON.parse(options.body);
     assert.equal(body.store, false);
-    assert.match(body.instructions, /Meditaciones/);
+    assert.match(body.instructions, /Do not force Spanglish/);
+    assert.match(body.instructions, /callejero natural/);
     assert.match(body.instructions, /Explica/);
     assert.match(body.instructions, /sin dígitos/);
     assert.equal(JSON.parse(body.input).preferencia, 'Fluye');
@@ -29,7 +30,7 @@ test('local interface and complete API flow with simulated model', async t => {
   assert.deepEqual(await (await fetch(base + '/status')).json(), { ready: true });
   const response = await fetch(base + '/translate', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ...input, task: 'explain', style: 'reflection', spoken: true, preference: 'Fluye' })
+    body: JSON.stringify({ ...input, task: 'explain', style: 'calle', spoken: true, preference: 'Fluye' })
   });
   assert.deepEqual(await response.json(), { text: 'Tengo dos opciones.' });
 });
