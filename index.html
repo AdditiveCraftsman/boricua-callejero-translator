@@ -76,7 +76,7 @@ const samples = {
   calle: ['Tienes 2 opciones. O contestas en caliente o paras un momento y piensas qué quieres lograr.',
     'Tienes 2 opciones cuando te da coraje. Puedes soltar lo primero que te salga o parar un momento y preguntarte qué quieres conseguir con lo que vas a decir.']
 };
-let ready = false;
+let ready = false, provider = '';
 try { pref.value = localStorage.getItem('boricua.preference') || ''; } catch {}
 function reset() {
   output.value = '';
@@ -84,7 +84,7 @@ function reset() {
   get('copy').disabled = true;
   get('count').textContent = source.value.length + ' / 12,000';
   run.textContent = task.value === 'translate' ? 'Traducir →' : 'Explicar →';
-  status.textContent = ready ? 'Al continuar, envías el texto y tus preferencias a OpenAI.' : 'Usa «Probar ejemplo» o configura OPENAI_API_KEY en el servidor.';
+  status.textContent = ready ? (provider === 'local' ? 'Tu texto se procesa en un modelo local.' : 'Al continuar, envías el texto y tus preferencias a ' + provider + '.') : 'Usa «Probar ejemplo» o configura un modelo en .env.';
 }
 function show(text, origin) {
   output.value = text;
@@ -137,8 +137,8 @@ run.onclick = async () => {
     get('copy').disabled = !output.value;
   }
 };
-try { ready = (await (await fetch('/status')).json()).ready; } catch {}
-get('mode').textContent = ready ? 'API configurada' : 'Modo de ejemplo';
+try { ({ ready, provider } = await (await fetch('/status')).json()); } catch {}
+get('mode').textContent = ready ? (provider === 'local' ? 'Modelo local' : 'API: ' + provider) : 'Modo de ejemplo';
 reset();
 </script>
 </html>
