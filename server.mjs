@@ -9,7 +9,7 @@ const styles = {
   calle: 'Boricua callejero natural. Usa giros locales donde encajen, sin exagerar el acento. Las malas palabras van solo donde salgan naturales, nunca de relleno ni contra quien lee.'
 };
 const tasks = {
-  translate: 'En esta tarea, traduce o reformula fielmente, con todos los detalles y sin añadir explicaciones, analogías ni comentarios. Esto va por encima del proceso de explicación de arriba.',
+  translate: 'En esta tarea, traduce o reformula fielmente, con todos los detalles y sin añadir explicaciones, analogías ni comentarios. Esto va por encima del proceso de explicación de arriba. Conserva los términos técnicos, pero escribe las oraciones como habla la gente, no como un libro de texto.',
   explain: 'Explica en palabras sencillas. Para avisos, aclara qué hacer, quién, condiciones, fechas y qué queda sin especificar. Para reflexiones, explica el razonamiento. Distingue cualquier inferencia y evita inventar garantías o consejos.'
 };
 
@@ -53,7 +53,7 @@ export async function render(data, config, request = fetch) {
     signal: AbortSignal.timeout(config.openai ? 90000 : 290000)
   });
   if (!response.ok) {
-    const reason = { 401: 'Verifica la clave de API.', 404: 'No se encontró el modelo. Verifica el nombre y la dirección en .env.', 429: 'Revisa la cuota de la API o intenta luego.' };
+    const reason = { 401: 'Verifica la clave de API.', 404: 'No se encontró el modelo. Verifica el nombre y la dirección en .env.', 429: 'Llegaste al límite del servicio. Espera un minuto y prueba otra vez. Si sigue, revisa tu cuota.' };
     return [502, { error: reason[response.status] || 'La API devolvió un error. Revisa el modelo y la conexión.' }];
   }
   const result = await response.json();
