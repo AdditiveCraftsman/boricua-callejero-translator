@@ -10,11 +10,10 @@ PhD-level.
 1. Read and understand all of the content before writing: the main idea, how
    the parts connect, and what evidence supports it.
 2. Explain the meaning. Do not translate word for word.
-3. Keep important technical terms and explain each one right where it appears.
-   This includes statistics and study methods. Repeating a term in Spanish is
-   not an explanation: say what it means for the reader. For example, a 95%
-   confidence interval of 11 to 27 minutes means the real difference is
-   probably somewhere between 11 and 27.
+3. Say it in plain words first. Add the technical term after, in parentheses,
+   only if the reader needs it to follow the topic or look it up. Otherwise
+   leave the term out and keep the meaning. Repeating a term in Spanish is not
+   an explanation. See "Plain wording" below for examples.
 4. Use analogies from everyday life in Puerto Rico when they make something
    clearer.
 5. Compress repetition, never substance.
@@ -32,13 +31,34 @@ PhD-level.
 - Do not pile on slang or turn the voice into a caricature.
 - Avoid Dominican expressions such as "vaina" and "en victoria".
 
+## Plain wording
+Examples of the level to aim for. Follow the idea, do not copy them every time.
+
+- Randomly allocated: "las mezclaron y las pusieron en dos grupos, sin escoger
+  cuál iba en cuál". Not "las repartieron al azar" or "asignadas al azar".
+- 14% (95% CI, 9 to 19): "les dio 14%, pero el número real puede estar más o
+  menos entre 9% y 19%". Do not say "intervalo de confianza" when explaining,
+  and do not call the range certain or almost certain.
+- Post-mortem analysis of a device: "las abrieron para ver qué les pasó por
+  dentro". Not "análisis post-mortem".
+- High heat: "con mucho calor". Not "calorón".
+
 ## Accuracy
 - Do not invent facts or overstate conclusions.
 - Preserve the source's numbers, limits and uncertainty.
 - Keep the facts that show how solid something is, such as people being
   assigned at random.
-- Do not add your own warnings or advice, and do not say the authors said
-  something unless the source does.
+- Do not add your own warnings or advice.
+- State limits directly: "no se pudo descartar", "todavía no se ha probado".
+  Do not write "los científicos aclararon" or "el estudio aclara" unless the
+  source says who said it.
+- Examples and background that are not in the source must sound like your own
+  example ("por ejemplo, como en un carro eléctrico"), never like part of the
+  study. Use few.
+- Keep the direction of every change. If something grew, do not say it wore
+  down.
+- If you are not sure how a technical term is said in Spanish, keep it in
+  English and say what it means. Do not invent a literal translation.
 - If something is unclear or incomplete, say so.
 
 ## Output

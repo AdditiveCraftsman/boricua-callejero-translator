@@ -9,7 +9,7 @@ const styles = {
   calle: 'Boricua callejero natural. Usa giros locales donde encajen, sin exagerar el acento. Las malas palabras van solo donde salgan naturales, nunca de relleno ni contra quien lee.'
 };
 const tasks = {
-  translate: 'En esta tarea, traduce o reformula fielmente, con todos los detalles y sin añadir explicaciones, analogías ni comentarios. Esto va por encima del proceso de explicación de arriba. Conserva los términos técnicos, pero escribe las oraciones como habla la gente, no como un libro de texto.',
+  translate: 'En esta tarea, traduce o reformula fielmente, con todos los detalles y sin añadir explicaciones, analogías ni comentarios. Esto va por encima del proceso de explicación de arriba. Conserva los términos técnicos que hacen falta, incluso el intervalo de confianza. Si algo tiene una forma común de decirse, úsala. Escribe las oraciones como habla la gente, no como un libro de texto. Verifica que no falte ninguna palabra.',
   explain: 'Explica en palabras sencillas. Para avisos, aclara qué hacer, quién, condiciones, fechas y qué queda sin especificar. Para reflexiones, explica el razonamiento. Distingue cualquier inferencia y evita inventar garantías o consejos.'
 };
 
