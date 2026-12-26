@@ -28,6 +28,21 @@ export function settings(env = process.env) {
   return { url, key: (env.AI_API_KEY || '').trim(), model, provider: local ? 'local' : hostname, openai: false, ready: Boolean(model) };
 }
 
+// The provider's own explanation, on one line, shortened, and never with the key in it.
+async function reasonFrom(response, key) {
+  const raw = await response.text().catch(() => '');
+  let message = raw;
+  try {
+    const body = JSON.parse(raw);
+    const error = (Array.isArray(body) ? body[0] : body)?.error;
+    message = (typeof error === 'string' ? error : error?.message) || raw;
+  } catch {}
+  message = String(message);
+  if (key) message = message.replaceAll(key, '[clave]');
+  message = message.replace(/\s+/g, ' ').trim();
+  return message.length > 300 ? message.slice(0, 300) + '…' : message;
+}
+
 export async function render(data, config, request = fetch) {
   const { source, style, task, spoken, preference = '' } = data ?? {};
   if (!Object.hasOwn(styles, style) || !Object.hasOwn(tasks, task) ||
@@ -53,13 +68,16 @@ export async function render(data, config, request = fetch) {
     signal: AbortSignal.timeout(config.openai ? 90000 : 290000)
   });
   if (!response.ok) {
-    const reason = { 401: 'Verifica la clave de API.', 404: 'No se encontró el modelo. Verifica el nombre y la dirección en .env.', 429: 'Llegaste al límite del servicio. Espera un minuto y prueba otra vez. Si sigue, revisa tu cuota.' };
-    return [502, { error: reason[response.status] || 'La API devolvió un error. Revisa el modelo y la conexión.' }];
+    const hint = { 401: 'Verifica la clave de API.', 404: 'No se encontró el modelo. Verifica el nombre y la dirección en .env.', 429: 'Llegaste al límite del servicio. Espera un minuto y prueba otra vez. Si sigue, revisa tu cuota.',
+      500: 'El servicio falló. Intenta otra vez.', 503: 'El modelo está lleno o no está disponible. Espera un poco y prueba otra vez.' };
+    const detail = await reasonFrom(response, config.key);
+    return [502, { error: 'Error ' + response.status + '. ' + (hint[response.status] || 'El servicio rechazó la solicitud.') +
+      (detail ? ' Razón: ' + detail : '') }];
   }
   const result = await response.json();
   const choice = result.choices?.[0];
   const text = (choice?.message?.content || '').replace(/^\s*<think>[\s\S]*?<\/think>/, '').trim();
-  if (choice?.finish_reason !== 'stop' || !text) return [502, { error: 'La respuesta quedó incompleta. Intenta con un texto más corto.' }];
+  if (choice?.finish_reason !== 'stop' || !text) return [502, { error: 'La respuesta quedó incompleta (' + (choice?.finish_reason || 'sin razón') + '). Intenta otra vez o con un texto más corto.' }];
   if (spoken && /\p{Nd}/u.test(text)) return [502, { error: 'Quedaron dígitos en el dictado. Intenta de nuevo.' }];
   return [200, { text }];
 }
@@ -90,11 +108,16 @@ export function app(config = settings(), request = fetch) {
         chunks.push(chunk);
       }
       const data = JSON.parse(Buffer.concat(chunks).toString());
+      const started = Date.now();
       const [status, result] = await render(data, config, request);
+      if (result.error) console.error(new Date().toLocaleTimeString() + ' · ' + Math.round((Date.now() - started) / 1000) + ' s · ' + result.error);
       send(status, result);
     } catch (error) {
       if (error instanceof SyntaxError) return send(400, { error: 'Datos inválidos.' });
-      send(502, { error: 'No se pudo completar la solicitud. Verifica la conexión y, si usas un modelo local, que su servidor esté prendido.' });
+      const code = error.cause?.code || error.name;
+      console.error(new Date().toLocaleTimeString() + ' · ' + code);
+      if (error.name === 'TimeoutError') return send(502, { error: 'El servicio se tardó demasiado y no contestó. Intenta otra vez.' });
+      send(502, { error: 'No se pudo completar la solicitud. Verifica la conexión y, si usas un modelo local, que su servidor esté prendido. Razón: ' + code });
     }
   });
 }

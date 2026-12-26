@@ -56,3 +56,13 @@ test('other providers use their own settings and never receive the OpenAI key', 
   assert.equal(status, 200);
   assert.equal(settings({ AI_BASE_URL: 'http://127.0.0.1:1234/v1' }).ready, false);
 });
+test('provider errors show the number and reason without leaking the key', async () => {
+  const fail = body => async () => new Response(body, { status: 503 });
+  const gemini = JSON.stringify([{ error: { code: 503, message: 'The model is\n overloaded. key fake' } }]);
+  const [status, { error }] = await render(input, openai, fail(gemini));
+  assert.equal(status, 502);
+  assert.match(error, /^Error 503\./);
+  assert.match(error, /Razón: The model is overloaded\. key \[clave\]$/);
+  assert.match((await render(input, openai, fail('')))[1].error, /^Error 503\.(?!.*Razón)/);
+  assert.ok((await render(input, openai, fail('x'.repeat(5000))))[1].error.length < 500);
+});
