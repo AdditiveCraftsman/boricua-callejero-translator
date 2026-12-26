@@ -41,7 +41,7 @@ Examples of the level to aim for. Follow the idea, do not copy them every time.
   and do not call the range certain or almost certain.
 - Post-mortem analysis of a device: "las abrieron para ver qué les pasó por
   dentro". Not "análisis post-mortem".
-- High heat: "con mucho calor". Not "calorón".
+- High heat: "bien caliente". Not "calorón".
 
 ## Accuracy
 - Do not invent facts or overstate conclusions.
