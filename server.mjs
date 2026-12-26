@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 
 const page = readFileSync(new URL('./index.html', import.meta.url));
 const base = readFileSync(new URL('./prompts/boricua-v2.md', import.meta.url), 'utf8').trim();
+export const MAX_CHARS = 60000;
 const styles = {
   everyday: 'Español cotidiano de Puerto Rico, cercano y claro, sin jerga marcada.',
   calle: 'Boricua callejero natural. Usa giros locales donde encajen, sin exagerar el acento. Las malas palabras van solo donde salgan naturales, nunca de relleno ni contra quien lee.'
@@ -47,8 +48,11 @@ export async function render(data, config, request = fetch) {
   const { source, style, task, spoken, preference = '' } = data ?? {};
   if (!Object.hasOwn(styles, style) || !Object.hasOwn(tasks, task) ||
       typeof spoken !== 'boolean' || typeof source !== 'string' || !source.trim() ||
-      source.length > 12000 || typeof preference !== 'string' || preference.length > 400) {
+      typeof preference !== 'string' || preference.length > 400) {
     return [400, { error: 'Revisa el texto y las opciones.' }];
+  }
+  if (source.length > MAX_CHARS) {
+    return [400, { error: 'El texto tiene ' + source.length + ' caracteres y el máximo es ' + MAX_CHARS + '. Divídelo en partes.' }];
   }
   if (!config.ready) return [503, { error: 'Falta configurar el modelo en .env. Mira el README y reinicia el servidor.' }];
   const instructions = [
@@ -65,7 +69,7 @@ export async function render(data, config, request = fetch) {
       { role: 'system', content: instructions },
       { role: 'user', content: JSON.stringify({ texto: source, preferencia: preference }) }
     ] }),
-    signal: AbortSignal.timeout(config.openai ? 90000 : 290000)
+    signal: AbortSignal.timeout(290000)
   });
   if (!response.ok) {
     const hint = { 401: 'Verifica la clave de API.', 404: 'No se encontró el modelo. Verifica el nombre y la dirección en .env.', 429: 'Llegaste al límite del servicio. Espera un minuto y prueba otra vez. Si sigue, revisa tu cuota.',
@@ -96,7 +100,7 @@ export function app(config = settings(), request = fetch) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(page);
     }
-    if (req.method === 'GET' && req.url === '/status') return send(200, { ready: config.ready, provider: config.provider });
+    if (req.method === 'GET' && req.url === '/status') return send(200, { ready: config.ready, provider: config.provider, max: MAX_CHARS });
     if (req.method !== 'POST' || req.url !== '/translate') return send(404, {});
     if (req.headers['content-type'] !== 'application/json') return send(415, {});
     const chunks = [];
@@ -104,7 +108,7 @@ export function app(config = settings(), request = fetch) {
     try {
       for await (const chunk of req) {
         size += chunk.length;
-        if (size > 80000) return send(413, { error: 'Texto demasiado largo.' });
+        if (size > MAX_CHARS * 6 + 10000) return send(413, { error: 'Texto demasiado largo.' });
         chunks.push(chunk);
       }
       const data = JSON.parse(Buffer.concat(chunks).toString());

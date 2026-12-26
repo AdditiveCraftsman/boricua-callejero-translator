@@ -29,7 +29,7 @@ test('local interface and complete API flow with simulated model', async t => {
   t.after(() => server.close());
   const base = 'http://127.0.0.1:' + server.address().port;
   assert.match(await (await fetch(base)).text(), /Dímelo/);
-  assert.deepEqual(await (await fetch(base + '/status')).json(), { ready: true, provider: 'OpenAI' });
+  assert.deepEqual(await (await fetch(base + '/status')).json(), { ready: true, provider: 'OpenAI', max: 60000 });
   const response = await fetch(base + '/translate', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...input, task: 'explain', style: 'calle', spoken: true, preference: 'Fluye' })
@@ -65,4 +65,21 @@ test('provider errors show the number and reason without leaking the key', async
   assert.match(error, /Razón: The model is overloaded\. key \[clave\]$/);
   assert.match((await render(input, openai, fail('')))[1].error, /^Error 503\.(?!.*Razón)/);
   assert.ok((await render(input, openai, fail('x'.repeat(5000))))[1].error.length < 500);
+});
+test('long texts are sent whole, and only texts over the limit are refused', async t => {
+  let received = 0;
+  const server = app(openai, async (url, options) => {
+    received = JSON.parse(JSON.parse(options.body).messages[1].content).texto.length;
+    return reply('Listo.');
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const send = source => fetch('http://127.0.0.1:' + server.address().port + '/translate', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...input, source })
+  });
+  assert.equal((await send('é'.repeat(60000))).status, 200);
+  assert.equal(received, 60000);
+  const refused = await send('é'.repeat(60001));
+  assert.equal(refused.status, 400);
+  assert.match((await refused.json()).error, /60001/);
 });

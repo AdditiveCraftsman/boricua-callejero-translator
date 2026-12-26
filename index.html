@@ -49,8 +49,8 @@ details{margin-top:24px}
 <section>
 <article>
 <div class="bar"><label for="source">Texto original</label><button class="link" id="sample">Probar ejemplo</button></div>
-<textarea maxlength="12000" id="source" placeholder="Pega tu texto en cualquier idioma…"></textarea>
-<div class="bar"><small id="count">0 / 12,000</small><button class="link" id="clear">Borrar</button></div>
+<textarea id="source" placeholder="Pega tu texto en cualquier idioma…"></textarea>
+<div class="bar"><small id="count">0 / 60,000</small><button class="link" id="clear">Borrar</button></div>
 </article>
 <article>
 <div class="bar"><label for="output">Español de Puerto Rico</label><button class="link" id="copy" disabled>Copiar</button></div>
@@ -76,15 +76,20 @@ const samples = {
   calle: ['Tienes 2 opciones. O contestas en caliente o paras un momento y piensas qué quieres lograr.',
     'Tienes 2 opciones cuando te da coraje. Puedes soltar lo primero que te salga o parar un momento y preguntarte qué quieres conseguir con lo que vas a decir.']
 };
-let ready = false, provider = '';
+let ready = false, provider = '', max = 60000;
+const num = n => n.toLocaleString('en-US');
+const extra = () => source.value.length - max;
+const tooLong = () => 'El texto no cabe: le sobran ' + num(extra()) + ' caracteres. Quita esa parte o divídelo.';
 try { pref.value = localStorage.getItem('boricua.preference') || ''; } catch {}
 function reset() {
   output.value = '';
   get('origin').textContent = '';
   get('copy').disabled = true;
-  get('count').textContent = source.value.length + ' / 12,000';
+  get('count').textContent = num(source.value.length) + ' / ' + num(max);
+  get('count').style.color = extra() > 0 ? '#b3261e' : '';
   run.textContent = task.value === 'translate' ? 'Traducir →' : 'Explicar →';
   status.textContent = ready ? (provider === 'local' ? 'Tu texto se procesa en un modelo local.' : 'Al continuar, envías el texto y tus preferencias a ' + provider + '.') : 'Usa «Probar ejemplo» o configura un modelo en .env.';
+  if (extra() > 0) status.textContent = tooLong();
 }
 function show(text, origin) {
   output.value = text;
@@ -121,10 +126,11 @@ get('copy').onclick = async () => {
 run.onclick = async () => {
   reset();
   if (!source.value.trim()) { source.focus(); status.textContent = 'Escribe o pega un texto primero.'; return; }
+  if (extra() > 0) { source.focus(); return; }
   if (!ready) { if (source.value === example) preview(); return; }
   const controls = document.querySelectorAll('button,select,input,#source');
   controls.forEach(control => control.disabled = true);
-  status.textContent = 'Preparando tu versión…';
+  status.textContent = source.value.length > 12000 ? 'Preparando tu versión… Un texto largo puede tardar unos minutos.' : 'Preparando tu versión…';
   try {
     const response = await fetch('/translate', { method:'POST', headers:{'Content-Type':'application/json'},
       body:JSON.stringify({ source:source.value, task:task.value, style:style.value, spoken:get('spoken').checked, preference:pref.value }) });
@@ -137,7 +143,7 @@ run.onclick = async () => {
     get('copy').disabled = !output.value;
   }
 };
-try { ({ ready, provider } = await (await fetch('/status')).json()); } catch {}
+try { ({ ready, provider, max } = await (await fetch('/status')).json()); } catch {}
 get('mode').textContent = ready ? (provider === 'local' ? 'Modelo local' : 'API: ' + provider) : 'Modo de ejemplo';
 reset();
 </script>

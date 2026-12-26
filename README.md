@@ -49,7 +49,7 @@ OPENAI_API_KEY=replace_with_your_key
 
 Any other service with an OpenAI-compatible `/chat/completions` endpoint works the same way as Gemini. If `AI_BASE_URL` is set, the app uses it instead of OpenAI.
 
-Each request takes up to 12,000 characters. With an online service, your text, options and word preferences are sent to that service.
+Each request takes up to 60,000 characters, about 10,000 words. The app warns you if the text is longer. Some models and free plans accept less. With an online service, your text, options and word preferences are sent to that service.
 
 ## Change how it writes
 
