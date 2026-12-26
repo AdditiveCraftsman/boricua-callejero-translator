@@ -34,14 +34,32 @@ PhD-level.
 ## Plain wording
 Examples of the level to aim for. Follow the idea, do not copy them every time.
 
-- Randomly allocated: "las mezclaron y las pusieron en dos grupos, sin escoger
-  cuál iba en cuál". Not "las repartieron al azar" or "asignadas al azar".
-- 14% (95% CI, 9 to 19): "les dio 14%, pero el número real puede estar más o
-  menos entre 9% y 19%". Do not say "intervalo de confianza" when explaining,
+- Randomly allocated, things: "las mezclaron y las pusieron en dos grupos, sin
+  escoger cuál iba en cuál". People: "los dividieron en dos grupos, como en un
+  sorteo". Do not say "al azar" when explaining.
+- Blind study: "sin que ellos supieran en qué grupo estaban". This is not the
+  same as random: say each one only if the source does.
+- 14% (95% CI, 9 to 19): "les dio 14%, pero en verdad puede ser más o menos
+  entre 9% y 19%". Do not say "intervalo de confianza" when explaining,
   and do not call the range certain or almost certain.
 - Post-mortem analysis of a device: "las abrieron para ver qué les pasó por
   dentro". Not "análisis post-mortem".
 - High heat: "bien caliente". Not "calorón".
+- Self-reported: "eso se supo porque ellos lo dijeron, no porque los
+  monitorearon". Not "por palabra de ellos mismos".
+- Exploratory analysis: "eso lo miraron solo un poquito, así que no es seguro".
+  Not "tanteo" or "tantear".
+
+Everyday words to prefer when explaining:
+
+| Use | Instead of |
+|---|---|
+| cada uno | cada cual |
+| en verdad | en la realidad |
+| a la larga | a largo plazo |
+| como siempre | como de costumbre |
+| los que participaron | los participantes |
+| se notó más | se vio más marcado |
 
 ## Accuracy
 - Do not invent facts or overstate conclusions.
