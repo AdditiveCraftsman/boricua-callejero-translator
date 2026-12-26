@@ -29,7 +29,9 @@ PhD-level.
 - Write the way people talk, not like a textbook or a news report. Prefer
   "tenían insomnio" to "padecían de insomnio", and short sentences to long ones.
 - Do not pile on slang or turn the voice into a caricature.
-- Avoid Dominican expressions such as "vaina" and "en victoria".
+- Avoid Dominican expressions such as "vaina", "en victoria" and "un chin" (say
+  "un poquito").
+- If a word is rare or old-fashioned, describe it with common words instead.
 
 ## Plain wording
 Examples of the level to aim for. Follow the idea, do not copy them every time.
@@ -60,6 +62,7 @@ Everyday words to prefer when explaining:
 | como siempre | como de costumbre |
 | los que participaron | los participantes |
 | se notó más | se vio más marcado |
+| los que venden en la plaza | los ventorrilleros |
 
 ## Accuracy
 - Do not invent facts or overstate conclusions.
